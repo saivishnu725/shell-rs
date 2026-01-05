@@ -1,7 +1,10 @@
-use std::{env, io::stdin, path::Path, process::Command};
+use std::{env, io::{Write, stdin, stdout}, path::Path, process::Command};
 
 fn main() {
     loop {
+        print!("> ");
+        stdout().flush().unwrap();
+
         let mut input = String::new();
         stdin().read_line(&mut input).unwrap();
 
