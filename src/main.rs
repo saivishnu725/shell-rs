@@ -1,4 +1,9 @@
-use std::{env, io::{Write, stdin, stdout}, path::Path, process::Command};
+use std::{
+    env,
+    io::{Write, stdin, stdout},
+    path::Path,
+    process::Command,
+};
 
 fn main() {
     loop {
@@ -23,16 +28,21 @@ fn main() {
                 if let Err(e) = env::set_current_dir(&root) {
                     eprintln!("{}", e);
                 }
-            },
+            }
             "exit" => return,
             command => {
                 // new creates the command
                 // spawn will create a child thread and run this Command
                 // spawn returns a Result so unwrap will handle it
-                let mut child = Command::new(command).args(args).spawn().unwrap();
+                let child = Command::new(command).args(args).spawn();
 
                 // dont accept another command until this one completes
-                child.wait().unwrap();
+                match child {
+                    Ok(mut child) => {
+                        child.wait().unwrap();
+                    }
+                    Err(e) => eprintln!("{}", e),
+                }
             }
         }
     }
