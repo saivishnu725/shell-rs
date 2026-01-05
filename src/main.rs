@@ -1,4 +1,4 @@
-use std::{io::stdin, process::Command};
+use std::{env, io::stdin, path::Path, process::Command};
 
 fn main() {
     loop {
@@ -12,12 +12,24 @@ fn main() {
         let command = parts.next().unwrap();
         let args = parts;
 
-        // new creates the command
-        // spawn will create a child thread and run this Command
-        // spawn returns a Result so unwrap will handle it
-        let mut child = Command::new(command).args(args).spawn().unwrap();
+        match command {
+            "cd" => {
+                // default to '/' as new directory if one was not provided
+                let new_dir = args.peekable().peek().map_or("/", |x| *x);
+                let root = Path::new(new_dir);
+                if let Err(e) = env::set_current_dir(&root) {
+                    eprintln!("{}", e);
+                }
+            }
+            command => {
+                // new creates the command
+                // spawn will create a child thread and run this Command
+                // spawn returns a Result so unwrap will handle it
+                let mut child = Command::new(command).args(args).spawn().unwrap();
 
-        // dont accept another command until this one completes
-        child.wait();
+                // dont accept another command until this one completes
+                child.wait().unwrap();
+            }
+        }
     }
 }
