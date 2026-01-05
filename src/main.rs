@@ -23,7 +23,8 @@ fn main() {
                 if let Err(e) = env::set_current_dir(&root) {
                     eprintln!("{}", e);
                 }
-            }
+            },
+            "exit" => return,
             command => {
                 // new creates the command
                 // spawn will create a child thread and run this Command
